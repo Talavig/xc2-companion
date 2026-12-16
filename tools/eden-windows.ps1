@@ -4,7 +4,8 @@ param(
     [string]$Root = "$env:LOCALAPPDATA\EdenDuoDev",
     [ValidateRange(1,32)][int]$Jobs = 4,
     [switch]$PrepareOnly,
-    [switch]$ConfigureOnly
+    [switch]$ConfigureOnly,
+    [switch]$HarnessOnly
 )
 $ErrorActionPreference = 'Stop'
 $revision = '76f84436934333dd95bcf3e1b1373205847fd9aa'
@@ -45,12 +46,36 @@ if (!$harness.Contains("[[maybe_unused]] static void ScreenshotSignalHandler")) 
 Write-Host "Prepared $revision at $src"
 if ($PrepareOnly) { return }
 
-$llvm = (Get-Command clang-cl.exe -ErrorAction SilentlyContinue).Source
-$cmakeExe = (Get-Command cmake.exe -ErrorAction Stop).Source
-$ninja = (Get-Command ninja.exe -ErrorAction Stop).Source
-& "$src\tools\windows\load-msvc-env.ps1"
-if (!$llvm) { $llvm = (Get-Command clang-cl.exe -ErrorAction Stop).Source }
-$env:Path = "$(Split-Path $llvm);$(Split-Path $ninja);$env:VULKAN_SDK\Bin;$env:Path"
+# Use VS 2022 even if a second VS installation is newer.
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+if (!(Test-Path $vswhere)) { throw 'Run install-eden-tools.ps1 first.' }
+$vs = & $vswhere -latest -version '[17,18)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if (!$vs) { throw 'Install VS 2022 Desktop development with C++ and a Windows SDK.' }
+$bat = "$vs\VC\Auxiliary\Build\vcvars64.bat"
+$vars = & cmd.exe /d /c "`"$bat`" >nul && set"
+if ($LASTEXITCODE -ne 0) { throw 'Could not load the VS 2022 x64 toolchain.' }
+foreach ($item in $vars) {
+    if ($item -match '^([^=]+)=(.*)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process')
+    }
+}
+$bin = "$Root\tools\Scripts"
+if (!(Test-Path "$bin\python.exe")) {
+    Invoke-Checked python @('-m','venv',"$Root\tools")
+}
+if (!(Test-Path "$bin\cmake.exe") -or !(Test-Path "$bin\ninja.exe")) {
+    Invoke-Checked "$bin\python.exe" @('-m','pip','install','cmake==4.5.1','ninja==1.13.2')
+}
+$env:Path = "$bin;$env:ProgramFiles\LLVM\bin;$env:VULKAN_SDK\Bin;$env:Path"
+$llvm = (Get-Command clang-cl.exe -ErrorAction Stop).Source
+$cmakeExe = "$bin\cmake.exe"
+$version = & $llvm --version | Select-Object -First 1
+if ($version -notmatch 'clang version (\d+)' -or [int]$Matches[1] -lt 19) {
+    throw 'Install LLVM 20.1.8 for Windows, then restart PowerShell.'
+}
+# Catch incompatible compiler/STL pairs before downloading project dependencies.
+Set-Content -Encoding Ascii "$Root\check.cpp" '#include <version>'
+Invoke-Checked $llvm @('/nologo','/std:c++latest','/Zs',"$Root\check.cpp")
 foreach ($tool in 'cl.exe','clang-scan-deps.exe','glslangValidator.exe','python.exe') {
     Get-Command $tool -ErrorAction Stop | Select-Object Name,Source
 }
@@ -62,12 +87,27 @@ Invoke-Checked $cmakeExe @('-S',$src,'-B',$out,'-G','Ninja',
     '-DYUZU_CMD=ON','-DENABLE_QT=OFF','-DYUZU_TESTS=OFF','-DBUILD_TESTING=OFF',
     '-DEDEN_DSMOD_BUILD_DEV_TOOLS=OFF')
 if ($ConfigureOnly) { return }
+if ($HarnessOnly) {
+    Invoke-Checked ninja @('-C',$out,'-j',"$Jobs",'src/yuzu_cmd/CMakeFiles/yuzu-cmd.dir/dsmod_harness.cpp.obj')
+    return
+}
 Invoke-Checked $cmakeExe @('--build',$out,'--target','yuzu-cmd','--parallel',"$Jobs")
 $exe = (Get-ChildItem $out -Recurse -Filter eden-cli.exe | Select-Object -First 1).FullName
 if (!$exe) { throw 'eden-cli.exe was not generated' }
+# Keep the emulator profile separate from any standard Eden installation.
+$profileDir = Join-Path (Split-Path $exe) 'user'
+$null = New-Item -Force -ItemType Directory -Path $profileDir
 foreach ($flag in '--version','--help') {
     $proc = Start-Process $exe -ArgumentList $flag -PassThru -NoNewWindow
     if (!$proc.WaitForExit(30000)) { $proc.Kill(); throw "$flag timed out" }
     if ($proc.ExitCode -ne 0) { throw "$flag failed: $($proc.ExitCode)" }
 }
 Write-Host "Verified CLI startup: $exe"
+
+# Copy only the offline images and manifest. Never import keys or games automatically.
+$assets = Join-Path $PSScriptRoot '..\packages\XenobladeChronicles2\dualscreen'
+$dest = Join-Path $profileDir 'load\0100E95004038000\XC2-Offline-Demo\dualscreen'
+$null = New-Item -ItemType Directory -Force -Path $dest
+Copy-Item -LiteralPath "$assets\manifest.json" -Destination $dest
+Copy-Item -Path "$assets\*.png" -Destination $dest
+Write-Host "Staged XC2 offline demo in $dest"

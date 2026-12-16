@@ -16,13 +16,8 @@ jobs:
           ./tools/eden-windows.ps1 -Root D:\ed -PrepareOnly
       - name: Install build tools
         run: |
-          python -m pip install cmake==4.5.1 ninja
           powershell.exe -NoProfile -File D:\ed\src-76f84436\tools\windows\install-vulkan-sdk.ps1
-      - name: Configure
-        run: ./tools/eden-windows.ps1 -Root D:\ed -ConfigureOnly
       - name: Check Windows harness object first
-        run: |
-          & D:\ed\src-76f84436\tools\windows\load-msvc-env.ps1
-          ninja -j4 -C D:\ed\build-76f84436 src/yuzu_cmd/CMakeFiles/yuzu-cmd.dir/dsmod_harness.cpp.obj
+        run: ./tools/eden-windows.ps1 -Root D:\ed -HarnessOnly
       - name: Build and check CLI
         run: ./tools/eden-windows.ps1 -Root D:\ed
