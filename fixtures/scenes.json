@@ -1,0 +1,19 @@
+[
+  {
+    "id":"field", "title":"Exploring", "location":"Gormott Province", "gauge":2.4,
+    "party":[
+      ["Rex","Pyra","Attacker",28,2650,2650],
+      ["Nia","Dromarch","Healer",27,1890,2140],
+      ["Tora","Poppi α","Tank",28,3690,3890]
+    ]
+  },
+  {
+    "id":"battle", "title":"In battle", "location":"Gormott Province", "gauge":1.2,
+    "party":[
+      ["Rex","Pyra","Attacker",28,513,2650],
+      ["Nia","Dromarch","Healer",27,1240,2140],
+      ["Tora","Poppi α","Tank",28,0,3890]
+    ]
+  },
+  {"id":"idle","title":"No save","location":"Alrest","gauge":0,"party":[]}
+]

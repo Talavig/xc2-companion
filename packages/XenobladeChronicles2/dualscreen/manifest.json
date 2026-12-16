@@ -1,0 +1,171 @@
+{
+  "format": 1,
+  "name": "XC2 Party - Offline Demo",
+  "title_id": "0100E95004038000",
+  "min_runtime": 18,
+  "canvas_w": 1240,
+  "canvas_h": 1080,
+  "pages": [
+    {
+      "id": "field",
+      "title": "Exploring",
+      "widgets": [
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src": "file:field.png"
+        },
+        {
+          "type": "image",
+          "rect": [
+            44,
+            950,
+            372,
+            100
+          ],
+          "src": "file:field-field.png",
+          "on_tap": "field"
+        },
+        {
+          "type": "image",
+          "rect": [
+            434,
+            950,
+            372,
+            100
+          ],
+          "src": "file:field-battle.png",
+          "on_tap": "battle"
+        },
+        {
+          "type": "image",
+          "rect": [
+            824,
+            950,
+            372,
+            100
+          ],
+          "src": "file:field-idle.png",
+          "on_tap": "idle"
+        }
+      ]
+    },
+    {
+      "id": "battle",
+      "title": "In battle",
+      "widgets": [
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src": "file:battle.png"
+        },
+        {
+          "type": "image",
+          "rect": [
+            44,
+            950,
+            372,
+            100
+          ],
+          "src": "file:battle-field.png",
+          "on_tap": "field"
+        },
+        {
+          "type": "image",
+          "rect": [
+            434,
+            950,
+            372,
+            100
+          ],
+          "src": "file:battle-battle.png",
+          "on_tap": "battle"
+        },
+        {
+          "type": "image",
+          "rect": [
+            824,
+            950,
+            372,
+            100
+          ],
+          "src": "file:battle-idle.png",
+          "on_tap": "idle"
+        }
+      ]
+    },
+    {
+      "id": "idle",
+      "title": "No save",
+      "widgets": [
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "src": "file:idle.png"
+        },
+        {
+          "type": "image",
+          "rect": [
+            44,
+            950,
+            372,
+            100
+          ],
+          "src": "file:idle-field.png",
+          "on_tap": "field"
+        },
+        {
+          "type": "image",
+          "rect": [
+            434,
+            950,
+            372,
+            100
+          ],
+          "src": "file:idle-battle.png",
+          "on_tap": "battle"
+        },
+        {
+          "type": "image",
+          "rect": [
+            824,
+            950,
+            372,
+            100
+          ],
+          "src": "file:idle-idle.png",
+          "on_tap": "idle"
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "field": {
+      "kind": "page",
+      "page": "field"
+    },
+    "battle": {
+      "kind": "page",
+      "page": "battle"
+    },
+    "idle": {
+      "kind": "page",
+      "page": "idle"
+    }
+  }
+}

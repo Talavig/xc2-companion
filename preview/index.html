@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XC2 · Party simulator</title>
+<style>
+body{background:#06101a;margin:0;display:grid;place-items:center;min-height:100dvh}
+main{position:relative;width:min(100vw,114.8148148dvh);aspect-ratio:1240/1080}
+img,button{position:absolute;margin:0;border:0;padding:0;background-size:100% 100%}
+button{cursor:pointer;background-color:transparent;touch-action:manipulation}
+button:hover{filter:brightness(1.18)}
+button:focus-visible{outline:3px solid #ffda88;border-radius:12px}
+</style>
+<main aria-label="XC2 offline demo"></main>
+<script>
+const {manifest, images, descriptions} = __DATA__;
+const screenPanel = document.querySelector('main');
+function show(id) {
+  const page = manifest.pages.find(p => p.id === id);
+  screenPanel.replaceChildren();
+  for (const {rect,src,on_tap} of page.widgets) {
+    const [x,y,w,h] = rect;
+    const node = document.createElement(on_tap ? 'button' : 'img');
+    const pct = (v,total) => (100*v/total)+'%';
+    Object.assign(node.style, {
+      left:pct(x,manifest.canvas_w), top:pct(y,manifest.canvas_h),
+      width:pct(w,manifest.canvas_w), height:pct(h,manifest.canvas_h)
+    });
+    if (on_tap) {
+      const target = manifest.actions[on_tap].page;
+      node.setAttribute('aria-label',manifest.pages.find(p=>p.id===target).title);
+      node.setAttribute('aria-pressed',target===id);
+      node.style.backgroundImage='url('+images[src]+')';
+      node.onclick=()=>{show(target); screenPanel.querySelector('[aria-pressed=true]').focus()};
+    } else {
+      node.alt=descriptions[id];
+      node.src=images[src];
+    }
+    screenPanel.append(node);
+  }
+}
+show(manifest.pages[0].id);
+</script>
+</html>
