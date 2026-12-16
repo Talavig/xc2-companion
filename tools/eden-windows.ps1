@@ -38,6 +38,17 @@ $line = 'target_link_libraries(yuzu-cmd PRIVATE getopt)'
 if (!(Get-Content -Raw $cmake).Contains($line)) {
     Add-Content -Encoding Ascii $cmake "`nif(MSVC)`n    $line`nendif()"
 }
+# Upstream sets NOMINMAX for cl but not clang-cl. Keep minwindef.h from
+# rewriting std::min/max in the shared second-screen routing header.
+if (!(Get-Content -Raw $cmake).Contains('PRIVATE NOMINMAX')) {
+    Add-Content -Encoding Ascii $cmake @'
+if(MSVC)
+    foreach(target IN ITEMS video_core core yuzu-cmd)
+        target_compile_definitions(${target} PRIVATE NOMINMAX)
+    endforeach()
+endif()
+'@
+}
 # Windows lacks SIGUSR1/2. Keep the .shot and .btn file controls.
 $patch = Join-Path $PSScriptRoot 'eden-windows.patch'
 if (!$harness.Contains("[[maybe_unused]] static void ScreenshotSignalHandler")) {
@@ -91,7 +102,9 @@ if ($HarnessOnly) {
     Invoke-Checked ninja @('-C',$out,'-j',"$Jobs",'src/yuzu_cmd/CMakeFiles/yuzu-cmd.dir/dsmod_harness.cpp.obj')
     return
 }
-Invoke-Checked $cmakeExe @('--build',$out,'--target','yuzu-cmd','--parallel',"$Jobs")
+$buildArgs = @('--build',$out,'--target','yuzu-cmd','--parallel',"$Jobs")
+if ($env:GITHUB_ACTIONS -eq 'true') { $buildArgs += @('--','-k','0') }
+Invoke-Checked $cmakeExe $buildArgs
 $exe = (Get-ChildItem $out -Recurse -Filter eden-cli.exe | Select-Object -First 1).FullName
 if (!$exe) { throw 'eden-cli.exe was not generated' }
 # Keep the emulator profile separate from any standard Eden installation.
