@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   desktop:
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
@@ -23,6 +23,6 @@ jobs:
       - name: Check Windows harness object first
         run: |
           & D:\ed\src-76f84436\tools\windows\load-msvc-env.ps1
-          ninja -C D:\ed\build-76f84436 src/yuzu_cmd/CMakeFiles/yuzu-cmd.dir/dsmod_harness.cpp.obj
+          ninja -j4 -C D:\ed\build-76f84436 src/yuzu_cmd/CMakeFiles/yuzu-cmd.dir/dsmod_harness.cpp.obj
       - name: Build and check CLI
         run: ./tools/eden-windows.ps1 -Root D:\ed
