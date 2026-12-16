@@ -27,6 +27,8 @@ Open `dist/index.html`. Edit `fixtures/scenes.json` and rebuild to change party 
 
 ## Live integration
 
+See [Windows desktop setup](docs/windows.md) for the experimental Eden Duo CLI build.
+
 Follow the [local validation checklist](docs/live.md). Never commit game content, keys, saves, firmware, dumps or extracted art. Only synthetic fixtures belong in this project.
 
 ## Credits and license
