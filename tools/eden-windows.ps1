@@ -54,6 +54,11 @@ $patch = Join-Path $PSScriptRoot 'eden-windows.patch'
 if (!$harness.Contains("[[maybe_unused]] static void ScreenshotSignalHandler")) {
     Invoke-Checked git @('-C',$src,'apply','--whitespace=nowarn',$patch)
 }
+# WinDef erases the identifier "far". CacheDirectory is POSIX-only in practice.
+$corePatch = Join-Path $PSScriptRoot 'eden-core-windows.patch'
+if (!(Get-Content -Raw "$src\src\core\mods\mod_input_swipe.h").Contains('bool far_enough')) {
+    Invoke-Checked git @('-C',$src,'apply','--whitespace=nowarn',$corePatch)
+}
 Write-Host "Prepared $revision at $src"
 if ($PrepareOnly) { return }
 

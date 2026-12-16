@@ -1,0 +1,29 @@
+diff --git a/src/core/mods/mod_input_swipe.h b/src/core/mods/mod_input_swipe.h
+index e5b3217..1ede25e 100644
+--- a/src/core/mods/mod_input_swipe.h
++++ b/src/core/mods/mod_input_swipe.h
+@@ -105,9 +105,9 @@ public:
+                 return;
+             }
+         }
+-        const bool far = horizontal ? std::llabs(dx) >= need_px && Dominant(dx, dy)
++        const bool far_enough = horizontal ? std::llabs(dx) >= need_px && Dominant(dx, dy)
+                                     : std::llabs(dy) >= need_px && Dominant(dy, dx);
+-        if (!reached && far) {
++        if (!reached && far_enough) {
+             if (now_ms - lock_ms > SwipeMaxMs) {
+                 armed = false; // too slow: a drag, not a swipe
+                 return;
+diff --git a/src/core/mods/mod_module.cpp b/src/core/mods/mod_module.cpp
+index 0aefce7..63750f1 100644
+--- a/src/core/mods/mod_module.cpp
++++ b/src/core/mods/mod_module.cpp
+@@ -87,7 +87,7 @@ const Ext* NegotiateExtension(const Common::DynamicLibrary& library, const char*
+     return ext;
+ }
+ 
+-std::filesystem::path CacheDirectory() {
++[[maybe_unused]] std::filesystem::path CacheDirectory() {
+     std::scoped_lock lock{cache_mutex};
+ #ifdef __ANDROID__
+     // External app storage is not an executable-code location. Do not silently fall back to it.
