@@ -37,6 +37,11 @@ $line = 'target_link_libraries(yuzu-cmd PRIVATE getopt)'
 if (!(Get-Content -Raw $cmake).Contains($line)) {
     Add-Content -Encoding Ascii $cmake "`nif(MSVC)`n    $line`nendif()"
 }
+# Windows lacks SIGUSR1/2. Keep the .shot and .btn file controls.
+$patch = Join-Path $PSScriptRoot 'eden-windows.patch'
+if (!$harness.Contains("#ifndef _WIN32" + [char]10 + "    std::signal(SIGUSR1")) {
+    Invoke-Checked git @('-C',$src,'apply','--whitespace=nowarn',$patch)
+}
 Write-Host "Prepared $revision at $src"
 if ($PrepareOnly) { return }
 
